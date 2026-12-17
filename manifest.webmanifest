@@ -1,7 +1,7 @@
 {
  "name": "Alqu1mi4",
  "short_name": "Alqu1mi4",
- "description": "Chemistry study site: periodic table, compounds in 3D, reactions and review. EN/ES.",
+ "description": "Chemistry study site: periodic table, compounds in 3D, reactions, lab tools, calculators and review. EN/ES.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

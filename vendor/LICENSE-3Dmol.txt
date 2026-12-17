@@ -1,0 +1,3 @@
+3Dmol.js v3.0.0 (3Dmol-min.js), by David Koes and contributors.
+Distributed under the BSD 3-Clause License. Source and full licence text:
+https://github.com/3dmol/3Dmol.js/blob/master/LICENSE
