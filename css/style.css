@@ -75,7 +75,7 @@ nav{margin-top:8px}
 details.how{margin:12px 0;border:1px solid var(--b);border-radius:10px;padding:8px 12px;background:var(--s2)}
 details.how summary{cursor:pointer;color:var(--a);font-weight:600}
 details.how ol{margin:8px 0;padding-left:22px}details.how li{margin:4px 0}
-.cmpT{margin-top:8px}.cmpT label{color:var(--m)}.cmpTab{margin-top:6px}
+
 .notice{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border:1px solid var(--a);border-left-width:4px;border-radius:10px;padding:10px 12px;margin:0 0 12px;background:var(--s)}
 .notice p{margin:4px 0 0;color:var(--m)}
 .plan summary{cursor:pointer}.planrow{padding:6px 0;border-top:1px solid var(--b)}.planrow label{display:flex;gap:8px;align-items:center;cursor:pointer}

@@ -121,7 +121,7 @@ const X={ab:[
 ['Stomach acid + bicarbonate (antacid)','',[[1,'H^+(aq)'],[1,'HCO3^-(aq)']],[[1,'CO2'],[1,'H2O(l)']],'Fizzing as CO₂ gas escapes.','Large doses cause gas and alkalosis.','Slightly endothermic but a gas forms, so entropy rises sharply and drives the reaction.'],
 ['Bicarbonate neutralises a strong base','',[[1,'HCO3^-(aq)'],[1,'OH^-(aq)']],[[1,'CO3^2-(aq)'],[1,'H2O(l)']],'The solution becomes less caustic.','Strong bases burn tissue.','Bicarbonate gives up a proton to hydroxide, forming water; exothermic.'],
 ['Carbonate buffers acid','',[[1,'CO3^2-(aq)'],[1,'H^+(aq)']],[[1,'HCO3^-(aq)']],'No visible change; pH drops less than expected.','None.','Carbonate is a stronger base than bicarbonate and takes up H⁺ readily.'],
-['Phosphate buffer accepts H⁺','',[[1,'HPO4^2-(aq)'],[1,'H^+(aq)']],[[1,'H2PO4^-(aq)']],'No visible change; pH is resisted near neutral.','None.','The reverse (dissociation) has ΔG° ≈ +41 kJ/mol, matching pKa 7.2, which is why phosphate buffers near neutral pH.'],
+['Phosphate buffer accepts H⁺','',[[1,'HPO4^2-(aq)'],[1,'H^+(aq)']],[[1,'H2PO4^-(aq)']],'No visible change; pH is resisted near neutral.','None.','The reverse (dissociation) has pKa 7.2, which is why phosphate buffers near neutral pH.'],
 ['Ammonia buffers acid (NH₃ → NH₄⁺)','',[[1,'NH3(aq)'],[1,'H^+(aq)']],[[1,'NH4^+(aq)']],'Ammonia smell fades as ammonium forms.','Ammonia is toxic and caustic.','Strongly favourable: NH₃ is a good proton acceptor.'],
 ['Antacid: CaCO₃ + 2 H⁺','',[[1,'CaCO3(s)'],[2,'H^+(aq)']],[[1,'Ca^2+(aq)'],[1,'CO2'],[1,'H2O(l)']],'Chalk dissolves with fizzing CO₂.','Strong acid dissolves carbonate quickly.','Gas release and dissolved ions raise entropy, making this strongly favourable.']],
 rx:[
@@ -130,7 +130,7 @@ rx:[
 ['Cu + 2 Ag⁺','',[[1,'Cu'],[2,'Ag^+(aq)']],[[1,'Cu^2+(aq)'],[2,'Ag']],'Silver crystals grow on copper; the solution turns blue.','Silver nitrate stains skin.','Ag⁺ is a stronger oxidant than Cu²⁺.'],
 ['Mg + 2 H⁺ (metal in acid)','',[[1,'Mg'],[2,'H^+(aq)']],[[1,'Mg^2+(aq)'],[1,'H2']],'Rapid H₂ bubbles; the metal dissolves.','H₂ is flammable.','Mg is a very strong reducing agent, so H⁺ is reduced to H₂.'],
 ['Zn + 2 H⁺','',[[1,'Zn'],[2,'H^+(aq)']],[[1,'Zn^2+(aq)'],[1,'H2']],'Steady stream of H₂ bubbles.','H₂ is flammable.','Zinc sits above hydrogen in the activity series.'],
-['Cu + 2 H⁺ (no reaction)','',[[1,'Cu'],[2,'H^+(aq)']],[[1,'Cu^2+(aq)'],[1,'H2']],'No bubbles: copper does not dissolve in dilute acid.','None.','Copper sits below hydrogen in the activity series, so ΔG is positive at every temperature.']],
+['Cu + 2 H⁺ (no reaction)','',[[1,'Cu'],[2,'H^+(aq)']],[[1,'Cu^2+(aq)'],[1,'H2']],'No bubbles: copper does not dissolve in dilute acid.','None.','Copper sits below hydrogen in the activity series, so it is not spontaneous at any temperature.']],
 bio:[
 ['Aerobic respiration: glucose + O₂','',[[1,'C6H12O6(s)'],[6,'O2']],[[6,'CO2'],[6,'H2O(l)']],'Cells release this energy gradually as ATP.','Not applicable.','Highly exothermic and entropy-driven (one solid becomes 12 molecules): about −2800 kJ/mol, the cell’s main energy source.'],
 ['Catalase: 2 H₂O₂ → 2 H₂O + O₂','',[[2,'H2O2(l)']],[[2,'H2O(l)'],[1,'O2']],'Bubbles of O₂ foam up.','Concentrated H₂O₂ is a strong oxidant.','Spontaneous but slow without catalase, which protects cells from peroxide damage.'],
@@ -151,7 +151,7 @@ function show(r,keep){const[,,Rr,Pp,ob,pc,wy,bd]=r,P=sum(Pp),Q=sum(Rr),H=P[0]-Q[
  let rec=298,win,win2='';
  if(H<0&&Sx>=0)win='Spontaneous at every temperature.';
  else if(H<0){win=`Spontaneous below ≈ ${Math.round(Tc)} K; above that, entropy loss wins and the reverse is favoured.`;if(Tc<298)rec=Math.max(200,Math.floor(Tc-25))}
- else if(Sx>0){rec=Math.max(298,Math.min(3500,Math.ceil(Tc/25)*25+25));win=Tc<298?`Spontaneous above ≈ ${Math.round(Tc)} K, so already at room temperature (entropy-driven).`:Tc>3500?`Spontaneous only above ≈ ${Math.round(Tc)} K, which is higher than this tool’s 3500 K limit, so it is not spontaneous anywhere on the slider.`:`Needs heat: spontaneous only above ≈ ${Math.round(Tc)} K.`;if(Tc>3500)win2=Pp.some(x=>x[1]=='NO(g)')?'Not spontaneous does not mean no product: K is small but not zero, so a little NO still forms in lightning and combustion engines.':'Not spontaneous does not mean no product: K is small but not zero, so a little product can still form.'}
+ else if(Sx>0){rec=Math.max(298,Math.min(3500,Math.ceil(Tc/25)*25+25));win=Tc<298?`Spontaneous above ≈ ${Math.round(Tc)} K, so already at room temperature (entropy-driven).`:Tc>3500?`Spontaneous only above ≈ ${Math.round(Tc)} K, which is higher than this tool’s 3500 K limit, so it is not spontaneous anywhere on the slider.`:`Needs heat: spontaneous only above ≈ ${Math.round(Tc)} K.`;if(Tc>3500)win2=Pp.some(x=>x[1]=='NO(g)')?'Not spontaneous does not mean no product: a little NO still forms in lightning and combustion engines.':'Not spontaneous does not mean no product: a little product can still form.'}
  else win='Never spontaneous at any temperature (ΔH > 0 and ΔS < 0).';
  if(!keep){$('T').value=rec;$('tv').textContent=rec}
  const T=+$('T').value,G=H-T*Sx/1000;let bond='';
@@ -160,8 +160,8 @@ function show(r,keep){const[,,Rr,Pp,ob,pc,wy,bd]=r,P=sum(Pp),Q=sum(Rr),H=P[0]-Q[
  $('out').innerHTML=`<div class="card"><div class="eq">${side(Rr)} → ${side(Pp)}</div>
  <span class="tag ${H<0?'exo':'endo'}">${H<0?'Exothermic':'Endothermic'}</span> <span class="tag ${G<0?'yes':'no'}">${G<0?'Feasible at '+T+' K':'Not spontaneous at '+T+' K'}</span>
  <div class="rec"><small style="color:var(--m)">REACTION TEMPERATURE</small><br><b>${rec} K (${Math.round(rec-273.15)} °C)</b><br>${win}${win2?`<br><span class="note">${win2}</span>`:''}</div>
- <div class="kv"><div><small>ΔH°</small>${f1(H)} kJ/mol</div><div><small>ΔS°</small>${f1(Sx)} J/(mol·K)</div><div><small>ΔG at ${T} K</small>${f1(G)} kJ/mol</div>${kHTML(G,T)}<div><small>${H<0?'Energy released':'Energy absorbed'}</small>${f1(Math.abs(H))} kJ/mol</div>${Tc?`<div><small>Crossover T</small>≈ ${Math.round(Tc)} K</div>`:''}</div>
- ${kNote(G,T)}${thermoHOW(H,Sx,T,1)}${bond}<h3>Observations</h3><p>${ob}</p><h3>Precautions</h3><p>${pc}</p><h3>Why it happens and stability</h3><p>${wy}</p>
+ <div class="kv"><div><small>ΔH°</small>${f1(H)} kJ/mol</div><div><small>ΔS°</small>${f1(Sx)} J/(mol·K)</div><div><small>${H<0?'Energy released':'Energy absorbed'}</small>${f1(Math.abs(H))} kJ/mol</div>${Tc?`<div><small>Crossover T</small>≈ ${Math.round(Tc)} K</div>`:''}</div>
+ ${thermoHOW(H,Sx,T,1)}${bond}<h3>Observations</h3><p>${ob}</p><h3>Precautions</h3><p>${pc}</p><h3>Why it happens and stability</h3><p>${wy}</p>
  <p class="note">Thermodynamics shows whether and where a reaction is favourable, not how fast: speed depends on activation energy, catalysts and ignition, which are not computed. Energies per mole of reaction as written.</p></div>`}
 function go(keep){const o=$('out');o.innerHTML='';
  if(mode!='el')return show(X[mode][+$('X').value],keep);

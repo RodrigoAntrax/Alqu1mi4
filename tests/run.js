@@ -14,6 +14,12 @@ for(const lang of ['en','es']){
   ok(!$('ab')&&!d.querySelector('[data-t="ab"]'),'no About section');
   ok(w.eval('CR.every(r=>r.length==5)'),'course reactions have no ΔG°′ column');
   ok(d.querySelectorAll('#ngrp button').length==4,'4 nav groups');
+  // no ΔG° or K in Experiment or Reactions
+  const reG=/ΔG|(^|[^A-Za-z])K \(\d+ K\)|K = e|log₁₀K/;let gBad=0;
+  w.tab('ex');$('run').click();await sleep(20);if(reG.test($('out').textContent))gBad++;
+  $('ccA').value='HCl';$('ccB').value='NaOH';w.ccRun();if(reG.test($('out').textContent))gBad++;
+  w.tab('rx');for(const id of w.eval('REACTIONS.map(r=>r.id)')){w.rxShow(id);if(reG.test($('rxd').textContent))gBad++}
+  ok(gBad==0,'no ΔG° or K in Experiment or Reactions');
   // calculations show their steps
   w.tab('lb');w.eval('typeof calc=="function"&&calc()');await sleep(20);
   ok(!!d.querySelector('#lb details.how'),'Lab shows "how it was calculated"');

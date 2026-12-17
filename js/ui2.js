@@ -75,7 +75,7 @@ function rxShow(id){const r=REACTIONS.find(x=>x.id==id);rxCur=id;if(!r){$('rxd')
  h+=`<h3>${t('conditions')}</h3><p>${rxTxt(r.obs)}${r.pre?' <b>'+t('precautions')+':</b> '+rxTxt(r.pre):''}</p>`;
  if(r.bd){const br=r.bd.br.reduce((s,x)=>s+x[1]*x[2],0),fm=r.bd.fm.reduce((s,x)=>s+x[1]*x[2],0);h+=`<p class="note">${t('bondEst')}: ${br} − ${fm} = ${NUM(br-fm,4)} kJ/mol (${r.bd.br.map(x=>x[2]+'×'+x[0]).join(', ')} → ${r.bd.fm.map(x=>x[2]+'×'+x[0]).join(', ')})</p>`}
  const ev=EVD[r.sig];if(ev)h+=`<h3>${t('everyday')}</h3><p>${L(ev[0],ev[1])}</p>`;
- if(r.th){const G=r.th.H-T*r.th.S/1000;h+=`<h3>${t('thermo')}</h3><div class="kv"><div><small>ΔH°</small>${fx(r.th.H)} kJ/mol</div><div><small>ΔS°</small>${fx(r.th.S)} J/(mol·K)</div><div><small>ΔG° (298 K)</small>${fx(G)} kJ/mol</div>${kHTML(G,298)}</div>${kNote(G,298)}${thermoHOW(r.th.H,r.th.S,298,1)}<p class="note">${tempAdvice(r.th.H,r.th.S)} ${t('thermoNote')}</p>`}
+ if(r.th){h+=`<h3>${t('thermo')}</h3><div class="kv"><div><small>ΔH°</small>${fx(r.th.H)} kJ/mol</div><div><small>ΔS°</small>${fx(r.th.S)} J/(mol·K)</div></div>${thermoHOW(r.th.H,r.th.S,298,1)}<p class="note">${tempAdvice(r.th.H,r.th.S)} ${t('thermoNote')}</p>`}
  else h+=`<h3>${t('thermo')}</h3><p class="note">${t('noThermo')}</p>`;
  const cc=[...new Set(r.cls.flatMap(c=>CONCEPTS[c]||[]))];h+=`<h3>${t('concepts')}</h3><div class="row">${cc.map(c=>chip('gl',c,L(GLOS.find(g=>g[0]==c)[1],GLOS.find(g=>g[0]==c)[2]))).join('')}</div>`;
  h+=`<p class="note">${t('evidence')}: ${r.src=='cc'?t('predRule'):t('academicEx')} · ${srcT(SRC.os4)}; ${srcT(SRC.os14)}</p></div>`;$('rxd').innerHTML=h}

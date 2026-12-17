@@ -18,8 +18,8 @@ Dirección: https://rodrigoantrax.github.io/Alqu1mi4/
 
 ## Cambios de la v14
 - Menú ordenado en cuatro grupos: Tabla periódica · Moléculas y reacciones · Laboratorio y cálculo · Estudio y consulta. Los avisos aparecen dentro de la página, sin ventanas emergentes.
-- Se quitaron por completo la sección «Acerca de» y el ΔG°′ de las reacciones del curso.
-- Cada cálculo tiene «¿Cómo se calculó?» con los pasos y la fuente; la termodinámica permite comparar dos temperaturas.
+- Se quitaron por completo la sección «Acerca de», el ΔG°′ de las reacciones del curso y el ΔG° y la K de Experimento y Reacciones (quedan ΔH°, ΔS° y la temperatura de cruce).
+- Cada cálculo tiene «¿Cómo se calculó?» con los pasos y la fuente.
 - Laboratorio con selector de herramienta (una a la vez).
 - Calculadora: masa molar, química clínica (pH sanguíneo, osmolalidad, anión gap) y curva de titulación.
 - Estudio: plan de repaso según los fallos, repaso espaciado («Repasar hoy») y enlace para compartir el mismo quiz.
