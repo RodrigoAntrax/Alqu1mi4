@@ -1,9 +1,9 @@
 /* router.js — direct links (deep links) via the URL hash.
    #el/26 or #el/Fe  → element sheet      #cp/HCl   → compound      #rx/e12 → reaction
-   #gl/<id>          → glossary entry     #ex #lb #st #cr #rf #cl #pt #cp #rx #gl → a tab
+   #gl/<id>          → glossary entry     #qz/<topic>~<seed> → shared quiz     #ex #lb #st #cr #rf #cl #pt #cp #rx #gl → a tab
    The hash follows the user's navigation (Back/Forward work) and a 🔗 button copies the current link. */
 (function(){
-const TABS=['pt','ex','cp','rx','cl','st','lb','gl','cr','rf','ab'];
+const TABS=['pt','ex','cp','rx','cl','st','lb','gl','cr','rf'];
 let quiet=0,last='';
 const hashOf=()=>decodeURIComponent((location.hash||'').replace(/^#\/?/,''));
 function set(h,title){
@@ -22,6 +22,7 @@ function tabTitle(t){const b=document.querySelector(`nav button[data-t="${t}"]`)
 const _el=elSheet;elSheet=function(z,tb){_el(z,tb);const E=EL[z-1];if(E)set('el/'+z,nm(E)+' ('+E.s+')')};
 const _cp=cpShow;cpShow=function(x){_cp(x);if(x&&x.f)set('cp/'+encId(x.f),(typeof nameOf=='function'?cap(nameOf(x)):x.f))};
 const _rx=rxShow;rxShow=function(id){_rx(id);const r=REACTIONS.find(x=>x.id==id);if(r)set('rx/'+encId(id),L(r.n[0],r.n[1]))};
+const _co=crOpen;crOpen=function(i,f){_co(i,f);if(CR[+i]&&!f&&document.getElementById('crp'+i)&&!document.getElementById('crp'+i).hidden)set('cr/'+i,L(CR[+i][1],CR[+i][0]))};
 const _gl=glShow;glShow=function(id,q){_gl(id,q);const g=GLOS.find(x=>x[0]==id);if(g&&!q)set('gl/'+encId(id),L(g[1],g[2]))};
 
 // ---- open from the hash ----
@@ -33,6 +34,8 @@ function route(){
   else if(ty=='el'){const E=/^\d+$/.test(id)?EL[+id-1]:EL.find(e=>e.s.toLowerCase()==id.toLowerCase());if(E)openElement(E.z);else ok=false}
   else if(ty=='cp'){const x=ITEMS.find(i=>i.f==id)||ITEMS.find(i=>i.f.toLowerCase()==id.toLowerCase());if(x)openCompound(x.f);else ok=false}
   else if(ty=='rx'){const r=REACTIONS.find(x=>x.id==id);if(r)openReaction(r.id);else ok=false}
+  else if(ty=='cr'){const i=+id;if(CR[i]){tab('cr');crOpen(i)}else ok=false}
+  else if(ty=='qz'){if(!(window.openSharedQuiz&&openSharedQuiz(id)))ok=false}
   else if(ty=='gl'){const g=GLOS.find(x=>x[0]==id);if(g)openConcept(g[0]);else ok=false}
   else ok=false;
  }catch(e){ok=false;console.error(e)}

@@ -7,7 +7,7 @@ const ION3D={"NH4+":[{"e":"NHHHH","c":[0.0,-0.0,-0.0,-0.09,-0.83,-0.6,0.84,-0.08
 const M3URL='https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js';
 let m3p=null,m3v=null,m3style='bs',m3spin=false,m3lab=false,m3idx=0,m3list=[],m3prot={mode:'conf'},PDBC={};
 function m3src(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=()=>window.$3Dmol?ok():no(new Error('no $3Dmol'));s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)})}
-function m3load(){if(window.$3Dmol)return Promise.resolve();if(m3p)return m3p;m3p=(window.ALQ_SITE?m3src('vendor/3Dmol-min.js').catch(()=>m3src(M3URL)):m3src(M3URL));m3p.catch(()=>{m3p=null});return m3p}
+function m3load(){if(window.$3Dmol)return Promise.resolve();if(m3p)return m3p;const emb=document.getElementById('m3lib');let bu=null;try{if(emb)bu=URL.createObjectURL(new Blob([emb.textContent],{type:'text/javascript'}))}catch(e){}m3p=(bu?m3src(bu).catch(()=>m3src(M3URL)):window.ALQ_SITE?m3src('vendor/3Dmol-min.js').catch(()=>m3src(M3URL)):m3src(M3URL));m3p.catch(()=>{m3p=null});return m3p}
 function m3atoms(e){const a=[];for(let i=0;i<e.length;i++){if(e[i]=='|'){const j=e.indexOf('|',i+1);a.push(e.slice(i+1,j));i=j}else a.push(e[i])}return a}
 function m3sdf(d){const A=m3atoms(d.e),n=A.length,nb=d.b.length/3,f=(v)=>v.toFixed(4).padStart(10);let s='\n  chemulator\n\n'+String(n).padStart(3)+String(nb).padStart(3)+'  0  0  0  0  0  0  0  0999 V2000\n';
  for(let i=0;i<n;i++)s+=f(d.c[3*i])+f(d.c[3*i+1])+f(d.c[3*i+2])+' '+A[i].padEnd(3)+' 0  0  0  0  0  0  0  0  0  0  0  0\n';
@@ -19,25 +19,40 @@ function m3models(x){const o=[];if(MOL3D[x.f])MOL3D[x.f].forEach(d=>o.push({d,io
  if(x.t=='salt'||x.t=='base'){[x.c||x.cat_,x.a||(x.t=='base'?'OH-':null)].forEach(id=>{if(id&&ION3D[id])ION3D[id].forEach(d=>o.push({d,ion:true,id}))})}
  return o}
 function m3hold(){let h=document.getElementById('m3hold');if(!h){h=document.createElement('div');h.id='m3hold';h.style.cssText='position:absolute;left:-9999px;width:600px;height:340px;overflow:hidden';document.body.appendChild(h)}if(m3v&&m3v._el&&m3v._el.parentNode!==h){m3v.spin(false);h.appendChild(m3v._el)}}
-function m3viewer(box){if(!m3v||!m3v._el){const el=document.createElement('div');el.id='m3el';el.style.cssText='width:100%;height:100%;position:relative';box.appendChild(el);m3v=$3Dmol.createViewer(el,{backgroundColor:'#0a0c10'});m3v._el=el}else if(m3v._el.parentNode!==box){box.appendChild(m3v._el);m3v.resize()}else m3v.resize();return m3v}
+function m3viewer(box){if(!m3v||!m3v._el){const el=document.createElement('div');el.id='m3el';el.style.cssText='width:100%;height:100%;position:relative';box.appendChild(el);m3v=$3Dmol.createViewer(el,{backgroundColor:(window.M3BG?M3BG():'#0a0c10')});m3v._el=el}else if(m3v._el.parentNode!==box){box.appendChild(m3v._el);m3v.resize()}else m3v.resize();return m3v}
 function m3apply(){if(!m3v)return;const st=m3style;m3v.setStyle({},st=='bs'?{stick:{radius:.14,colorscheme:'Jmol'},sphere:{scale:.26,colorscheme:'Jmol'}}:st=='st'?{stick:{radius:.18,colorscheme:'Jmol'}}:{sphere:{scale:1,colorscheme:'Jmol'}});
  m3v.removeAllLabels();if(m3lab)m3v.addPropertyLabels('elem',{},{fontSize:12,fontColor:'white',backgroundOpacity:.35,showBackground:true});m3v.spin(m3spin?'y':false);m3v.render()}
 function m3show(i){const it=m3list[i];if(!it||!$('m3box'))return;m3idx=i;
- m3load().then(()=>{if(!$('m3box')||m3list[i]!==it)return;const v=m3viewer($('m3box'));v.clear();v.addModel(m3sdf(it.d),'sdf');v.zoomTo();m3apply();v.zoom(0.9);v.render();const c=$('m3cap');if(c)c.innerHTML=m3caption(it)},
+ m3load().then(()=>{if(!$('m3box')||m3list[i]!==it)return;const v=m3viewer($('m3box'));v.clear();v.addModel(m3sdf(it.d),'sdf');v.removeAllShapes();m3sel=[];v.zoomTo();m3apply();m3measOn();v.zoom(0.9);v.render();const c=$('m3cap');if(c)c.innerHTML=m3caption(it)},
   ()=>{if($('m3box'))$('m3box').innerHTML=`<p class="note" style="padding:14px">${t('m3fail')}</p>`})}
 function m3caption(it){const d=it.d;return `<b>${L(d.l[0],d.l[1])}</b>${it.ion?' · '+t('m3ion'):''}<br><span class="st">SMILES: ${d.s.replace(/</g,'&lt;')} · ${d.ff=='MMFF'?'MMFF94':'UFF'}</span><br><span class="st">${t('m3checks')}: ${(d.v&&d.v.length?d.v.map(v=>{const p=v.split('|');return L(p[1],p[0])}).join('; '):t('m3none'))}</span>`}
-function m3block(x){const ms=m3models(x);m3list=ms;
+// ---- measuring: tap 2 atoms for a distance, 3 for an angle (idea 3) ----
+let m3meas=false,m3sel=[],m3cur=null;
+const ANG={H2O:'≈104.5°',NH3:'≈107°',CH4:'109.5°',CO2:'180°',SO2:'≈119°',H2S:'≈92°',BF3:'120°',PH3:'≈94°'};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+function angle(a,b,c){const u=[a.x-b.x,a.y-b.y,a.z-b.z],v=[c.x-b.x,c.y-b.y,c.z-b.z],d=u[0]*v[0]+u[1]*v[1]+u[2]*v[2];return Math.acos(Math.max(-1,Math.min(1,d/(Math.hypot(...u)*Math.hypot(...v)))))*180/Math.PI}
+function m3measDraw(){if(!m3v)return;m3v.removeAllShapes();m3sel.forEach(a=>m3v.addSphere({center:{x:a.x,y:a.y,z:a.z},radius:.42,color:'#facc15',opacity:.55}));
+ for(let i=1;i<m3sel.length;i++){const a=m3sel[i-1],b=m3sel[i];m3v.addCylinder({start:{x:a.x,y:a.y,z:a.z},end:{x:b.x,y:b.y,z:b.z},radius:.05,color:'#facc15',dashed:true,fromCap:1,toCap:1})}
+ m3v.render();const o=$('m3meas');if(!o)return;const n=s=>s.elem+(s.serial!=null?'':'');
+ if(!m3meas){o.innerHTML='';return}
+ let h='';if(m3sel.length<2)h=L('Tap two atoms for a distance, or three for an angle.','Toca dos átomos para ver la distancia, o tres para el ángulo.');
+ else{const [a,b,c]=m3sel;h=`${n(a)}–${n(b)}: <b>${NUM(dist(a,b),3)} Å</b>`;if(c)h+=` · ${n(b)}–${n(c)}: <b>${NUM(dist(b,c),3)} Å</b> · ${L('angle','ángulo')} ${n(a)}–${n(b)}–${n(c)}: <b>${NUM(angle(a,b,c),4)}°</b>`;
+  const f=m3cur&&m3cur.f,g=f&&typeof GEO!='undefined'&&GEO[f];if(c&&(g||ANG[f]))h+=`<br>${g?L('VSEPR shape','Forma VSEPR')+': '+L(g.g[0],g.g[1])+' · ':''}${L('measured (textbook)','medido (libro de texto)')}: ${ANG[f]||g.a}`;
+  h+=`<br><span class="st">${L('Measured on the calculated model (RDKit), so it can differ slightly from experiment.','Medido sobre el modelo calculado (RDKit), así que puede diferir un poco del experimento.')}</span>`}
+ o.innerHTML=h}
+function m3measOn(){if(!m3v)return;m3v.setClickable({},m3meas,m3meas?(atom)=>{if(m3sel.length>=3)m3sel=[];if(m3sel.some(a=>a.index===atom.index&&a.model===atom.model))return;m3sel.push({x:atom.x,y:atom.y,z:atom.z,elem:atom.elem,index:atom.index,model:atom.model});m3measDraw()}:null);m3measDraw()}
+function m3block(x){const ms=m3models(x);m3list=ms;m3cur=x;m3sel=[];m3meas=false;
  if(!ms.length)return x.t=='metal'||x.t=='prot'?'':`<h3>${t('m3title')}</h3><p class="note">${x.t=='salt'||x.t=='base'?t('m3ionic'):t('m3none2')}</p>`;
  return `<h3>${t('m3title')}</h3><div class="row" id="m3var">${ms.length>1?ms.map((m,i)=>`<button class="chip${i==m3idx?' on':''}" data-vi="${i}">${L(m.d.l[0],m.d.l[1])}${m.ion?' ⁺/⁻':''}</button>`).join(''):''}</div>
- <div id="m3box" style="height:340px;background:#0a0c10;border:1px solid var(--b);border-radius:10px;margin-top:8px;position:relative;overflow:hidden"></div>
- <div class="row" style="margin-top:8px;align-items:center"><button class="chip on" data-ms="bs">${t('m3bs')}</button><button class="chip" data-ms="st">${t('m3st')}</button><button class="chip" data-ms="sp">${t('m3sp')}</button><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="m3spin"> ${t('m3spin')}</label><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="m3lab"> ${t('m3lab')}</label></div>
- <p class="note" id="m3cap"></p><p class="note">${t('m3note')}</p>`}
+ <div id="m3box" style="height:340px;background:var(--m3bg);border:1px solid var(--b);border-radius:10px;margin-top:8px;position:relative;overflow:hidden"></div>
+ <div class="row" style="margin-top:8px;align-items:center"><button class="chip on" data-ms="bs">${t('m3bs')}</button><button class="chip" data-ms="st">${t('m3st')}</button><button class="chip" data-ms="sp">${t('m3sp')}</button><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="m3spin"> ${t('m3spin')}</label><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="m3lab"> ${t('m3lab')}</label><button class="chip" id="m3mm" aria-pressed="false" title="${L('Tap two atoms for a bond length, three for an angle','Toca dos átomos para ver una distancia y tres para un ángulo')}">📏 ${L('Measure','Medir')}</button><button class="chip" id="m3png">${L('Save image','Guardar imagen')}</button></div>
+ <div class="note" id="m3meas" aria-live="polite"></div><p class="note" id="m3cap"></p><p class="note">${t('m3note')}</p>`}
 // ---------- AlphaFold-style protein viewer ----------
 const PLDDT=[[90,'#0053D6','m3p90'],[70,'#65CBF3','m3p70'],[50,'#FFDB13','m3p50'],[0,'#FF7D45','m3p0']];
 const plc=b=>b>90?'#0053D6':b>70?'#65CBF3':b>50?'#FFDB13':'#FF7D45';
 function protBlock(x){return `<h3>${t('afTitle')}</h3><div class="row"><div><small class="st">UniProt</small><br><a href="https://www.uniprot.org/uniprotkb/${x.f}" target="_blank" rel="noopener">${x.f}</a></div><div><small class="st">${t('afLen')}</small><br>${x.len} aa</div><div><small class="st">${t('afOrg')}</small><br><i>Homo sapiens</i></div></div>
  <div class="row" style="margin-top:10px"><button class="go" id="afLoad">${t('afLoad')}</button><span class="note" id="afStat"></span></div>
- <div id="m3box" style="height:380px;background:#0a0c10;border:1px solid var(--b);border-radius:10px;margin-top:10px;position:relative;overflow:hidden;display:none"></div>
+ <div id="m3box" style="height:380px;background:var(--m3bg);border:1px solid var(--b);border-radius:10px;margin-top:10px;position:relative;overflow:hidden;display:none"></div>
  <div id="afCtl" style="display:none"><div class="row" style="margin-top:8px"><button class="chip on" data-pm="conf">${t('afConf')}</button><button class="chip" data-pm="spec">${t('afSpec')}</button><button class="chip" data-pm="ss">${t('afSS')}</button><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="m3spin"> ${t('m3spin')}</label></div>
  <div class="row" id="afLeg" style="margin-top:6px">${PLDDT.map(p=>`<span class="note"><span class="dot" style="background:${p[1]}"></span>${t(p[2])}</span>`).join('')}</div></div>
  <p class="note">${t('afNote')}</p><p class="note"><a href="https://alphafold.ebi.ac.uk/entry/${x.f}" target="_blank" rel="noopener">AlphaFold DB · ${x.f}</a></p>`}
@@ -49,6 +64,8 @@ function m3bind(x){
   document.querySelectorAll('[data-pm]').forEach(c=>c.onclick=()=>{m3prot.mode=c.dataset.pm;document.querySelectorAll('[data-pm]').forEach(o=>o.classList.toggle('on',o===c));afStyle()});
   const sp=$('m3spin');if(sp)sp.onchange=()=>{m3spin=sp.checked;afStyle()};return}
  if(!$('m3box'))return;m3idx=0;m3show(0);
+ const mm=$('m3mm');if(mm)mm.onclick=()=>{m3meas=!m3meas;m3sel=[];mm.classList.toggle('on',m3meas);mm.setAttribute('aria-pressed',m3meas);if(m3meas&&m3spin){m3spin=false;const sp=$('m3spin');if(sp)sp.checked=false;m3apply()}m3measOn()};
+ const pg=$('m3png');if(pg)pg.onclick=()=>{if(m3v&&window.m3SavePNG)m3SavePNG(m3v,'alqu1mi4-'+String(x.f).replace(/[^A-Za-z0-9]+/g,''))};
  document.querySelectorAll('[data-vi]').forEach(c=>c.onclick=()=>{document.querySelectorAll('[data-vi]').forEach(o=>o.classList.toggle('on',o===c));m3show(+c.dataset.vi)});
  document.querySelectorAll('[data-ms]').forEach(c=>c.onclick=()=>{m3style=c.dataset.ms;document.querySelectorAll('[data-ms]').forEach(o=>o.classList.toggle('on',o===c));m3apply()});
  const sp=$('m3spin');if(sp){sp.checked=m3spin;sp.onchange=()=>{m3spin=sp.checked;m3apply()}};const lb=$('m3lab');if(lb){lb.checked=m3lab;lb.onchange=()=>{m3lab=lb.checked;m3apply()}}}

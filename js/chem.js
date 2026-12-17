@@ -32,7 +32,7 @@ function oxOf(f){const p=parseF(f),el=p.el,sy=Object.keys(el);if(sy.length==1)re
   else if(s=='O')known[s]=peroxide?-1:-2;else if(s=='H')known[s]=(metal&&!hasO)?-1:1;else if(['Cl','Br','I'].includes(s)&&!hasO&&!hasF)known[s]=-1;else if(s=='S'&&!hasO&&!hasF)known[s]=-2});
  const unk=sy.filter(s=>!(s in known));if(unk.length>1)return null;
  const ks=sy.filter(s=>s in known).reduce((t,s)=>t+known[s]*el[s],0);if(unk.length==1)known[unk[0]]=(p.q-ks)/el[unk[0]];return known}
-function oxStr(v){return v>0?'+'+(Number.isInteger(v)?v:v.toFixed(2)):String(Number.isInteger(v)?v:v.toFixed(2))}
+function oxStr(v){const a=Math.abs(v),n=Number.isInteger(v)?a:a.toFixed(2);return v>0?'+'+n:v<0?'\u2212'+n:'0'}
 // documented extras (textbook/CRC-type values). Elements not listed: "not yet in database".
 const ELX0={1:{ox:[-1,1],mp:13.99,bp:20.28,d:'0.0000899 (g/L: 0.0899)'},3:{ox:[1],mp:453.65,bp:1603,d:0.534},6:{ox:[-4,2,4]},7:{ox:[-3,3,5],mp:63.15,bp:77.36},8:{ox:[-2],mp:54.36,bp:90.20},9:{ox:[-1],mp:53.53,bp:85.03},
  11:{ox:[1],mp:370.87,bp:1156,d:0.971},12:{ox:[2],mp:923,bp:1363,d:1.738},13:{ox:[3],mp:933.47,bp:2743,d:2.70},14:{ox:[4],mp:1687,bp:3538,d:2.33},15:{ox:[-3,3,5]},16:{ox:[-2,4,6],mp:388.36,bp:717.8,d:2.07},

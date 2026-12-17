@@ -1,0 +1,1 @@
+try{var __t=localStorage.getItem("alq-theme");if(__t)document.documentElement.dataset.theme=__t}catch(e){}

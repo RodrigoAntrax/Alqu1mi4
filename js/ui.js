@@ -1,11 +1,4 @@
 /* ui.js — compound library, compound mixing (Experiment mode), language hooks. */
-// equilibrium constant from ΔG° (thermodynamic limit, standard states): K = exp(−ΔG°/RT). Text is English; DICT translates it.
-function kcalc(G,T){const lg=-G*1000/(8.314*T*Math.LN10),v=Math.abs(lg)<3?(Math.pow(10,lg)).toPrecision(2):'10^'+lg.toFixed(1).replace('-','−');
- const sup=v.startsWith('10^')?'10<sup>'+v.slice(3)+'</sup>':v;
- const msg=lg>3?'Favours products (essentially complete)':lg<-3?'Favours reactants (almost no product forms)':'A mixture of reactants and products at equilibrium';
- return {sup,msg,lg}}
-function kHTML(G,T){return `<div><small>K (${T} K)</small>${kcalc(G,T).sup}</div>`}
-function kNote(G,T){return `<p class="note"><span>${kcalc(G,T).msg}.</span> <span>K = exp(−ΔG°/RT) is the thermodynamic limit at standard state; it says nothing about speed and does not replace the reaction quotient Q at real concentrations.</span></p>`}
 Object.assign(DICT,{'Substance A':'Sustancia A','Substance B':'Sustancia B','Substance C (optional)':'Sustancia C (opcional)','Compounds & mixing':'Compuestos y mezclas','Search by name, formula or element…':'Busca por nombre, fórmula o elemento…',
 'Acids':'Ácidos','Bases':'Bases','Salts':'Sales','Hydroxides':'Hidróxidos','Molecular compounds':'Compuestos moleculares','Metals':'Metales','Language':'Idioma'});
 const ITEMS=[...LIB,...SEL_METALS.map(s=>{const e=EL.find(x=>x.s==s);return {t:'metal',f:s,en:e.n.toLowerCase(),es:nameES(e.n).toLowerCase(),cat:'Metals'}})];
@@ -15,7 +8,7 @@ const elsOf=x=>{try{return Object.keys(parseF(x.f).el).flatMap(e=>[NORM(e),NORM(
 function search(q,cat){q=NORM(q);return ITEMS.filter(x=>!cat||cat=='All'||x.cat==cat).map(x=>{const k=keysOf(x);let s=0;
  if(!q)s=1;else if(k.includes(q))s=100;else if(k.some(a=>a.startsWith(q)))s=60;else if(k.some(a=>a.includes(q)))s=30;else if(q.length>2&&elsOf(x).includes(q))s=10;return [x,s]}).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]).map(a=>a[0])}
 const nameOf=x=>L(x.en,x.es),label=x=>x.f+' — '+nameOf(x),cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const fx=v=>!isFinite(v)?'—':(v!==0&&(Math.abs(v)>=1e4||Math.abs(v)<1e-3))?v.toExponential(2).replace('e+','×10^').replace('e-','×10^-').replace(/\^(-?\d+)/,(m,a)=>'<sup>'+a.replace('-','−')+'</sup>'):(+v.toPrecision(3)).toString();
+const fx=v=>NUM(v,3);
 const st=s=>'<span class="st">('+s+')</span>';
 const sideC=l=>l.map(x=>(x.c>1?x.c+' ':'')+sub(x.s||x.f)+st(x.st)).join(' + ');
 function resolve(txt){if(!txt)return null;const q=NORM(txt.split('—')[0]),all=ITEMS.filter(x=>keysOf(x).includes(q));if(all.length)return all[0];const r=search(txt);return r[0]||null}
@@ -40,8 +33,8 @@ function resultCard(A,B,r){const T=+$('T').value,R_=8.314;let h=`<div class="car
  h+=`<details><summary>${L('Why does this happen?','¿Por qué ocurre?')}</summary><p>${L(r.why.en,r.why.es)}${r.notes?' '+L(r.notes.en,r.notes.es):''}</p></details>`;
  const prod=r.P.filter(x=>x.sol);if(prod.length)h+=`<h3>${L('Solubility (rules)','Solubilidad (reglas)')}</h3><p>${prod.map(x=>sub(x.f)+': '+{s:L('soluble','soluble'),i:L('insoluble','insoluble'),sl:L('slightly soluble','poco soluble')}[x.sol]+(x.ksp?` (Ksp = ${fx(x.ksp)})`:'')).join('; ')}</p>`;
  const th=thermoNet(r.ion.net);h+=`<h3>${L('Thermodynamics','Termodinámica')}</h3>`;
- if(th){const G=th.H-T*th.S/1000;h+=`<div class="kv"><div><small>ΔH°</small>${fx(th.H)} kJ</div><div><small>ΔS°</small>${fx(th.S)} J/K</div><div><small>ΔG° (${T} K)</small>${fx(G)} kJ</div>${kHTML(G,T)}</div>${kNote(G,T)}<p class="note">${tempAdvice(th.H,th.S)} ${L('Computed from the net ionic equation with standard-state data (aqueous ions at 1 M, pH 0 for H⁺). Real conditions differ; spontaneity is not speed.','Calculado con la ecuación iónica neta y datos de estado estándar (iones acuosos a 1 M, pH 0 para H⁺). Las condiciones reales difieren; espontaneidad no es velocidad.')}</p>`}
- else h+=`<p class="note">${L('Thermodynamic data for these species are not available in the database, so no ΔH, ΔS or ΔG is shown.','Los datos termodinámicos de estas especies no están disponibles en la base de datos, por lo que no se muestran ΔH, ΔS ni ΔG.')}</p>`;
+ if(th){h+=`<div class="kv"><div><small>ΔH°</small>${fx(th.H)} kJ/mol</div><div><small>ΔS°</small>${fx(th.S)} J/(mol·K)</div></div>${thermoHOW(th.H,th.S,T,1)}<p class="note">${tempAdvice(th.H,th.S)} ${L('Computed from the net ionic equation with standard-state data (aqueous ions at 1 M, pH 0 for H⁺). Real conditions differ; spontaneity is not speed.','Calculado con la ecuación iónica neta y datos de estado estándar (iones acuosos a 1 M, pH 0 para H⁺). Las condiciones reales difieren; espontaneidad no es velocidad.')}</p>`}
+ else h+=`<p class="note">${L('Thermodynamic data for these species are not available in the database, so no ΔH or ΔS is shown.','Los datos termodinámicos de estas especies no están disponibles en la base de datos, por lo que no se muestran ΔH ni ΔS.')}</p>`;
  h+=`<p class="note">${L('Sources: ','Fuentes: ')}${SRC.os4}; ${SRC.os14}; ${SRC.os15}.</p></div>`;return h}
 function ccRun(){const ins=['ccA','ccB','ccC'].map(i=>resolve($(i).value)).filter(Boolean),o=$('out');o.innerHTML='';
  if(ins.length<2)return pop(L('Select two substances','Selecciona dos sustancias'),L('Type a name or formula (for example NaHCO3 or acetic acid) and choose from the list.','Escribe un nombre o fórmula (por ejemplo NaHCO3 o ácido acético) y elige de la lista.'));
